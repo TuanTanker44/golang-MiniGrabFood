@@ -10,11 +10,11 @@ import (
 type UserService struct {
 	v1.UnimplementedUserServiceServer
 
-	// uc *biz.UserUseCase
+	uc *biz.UserUsecase
 }
 
 // constructor
-func NewUserService(uc *biz.UserUseCase) *UserService {
+func NewUserService(uc *biz.UserUsecase) *UserService {
 	return &UserService{
 		uc: uc,
 	}

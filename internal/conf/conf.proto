@@ -28,7 +28,12 @@ message Server {
 message Data {
   message Database {
     string driver = 1;
-    string source = 2;
+    string host = 2;
+    string port = 3;
+    string user = 4;
+    string password = 5;
+    string dbname = 6;
+    string sslmode = 7;
   }
   message Redis {
     string network = 1;
