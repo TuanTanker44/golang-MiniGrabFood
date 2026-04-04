@@ -3,7 +3,8 @@ syntax = "proto3";
 package user.v1;
 
 import "google/api/annotations.proto";
-// import "google/protobuf/field_mask.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
 
 option go_package = "golang-MiniGrabFood/api/user/v1;v1";
 
@@ -16,22 +17,34 @@ service UserService {
     };
   }
 
-  rpc UpdateUser (UpdateUserRequest) returns (GetUserResponse) {
+  rpc UpdateUser (UpdateUserRequest) returns (GetUserDetailResponse) {
     option (google.api.http) = {
       patch: "/v1/users/{id}"
       body: "*"
     };
   }
 
-  rpc DeleteUser (DeleteUserRequest) returns (GetUserResponse) {
+  rpc DeleteUser (DeleteUserRequest) returns (GetUserDetailResponse) {
     option (google.api.http) = {
       delete: "/v1/users/{id}"
     };
   }
 
-  rpc GetUser (GetUserRequest) returns (GetUserResponse) {
+  rpc GetUserById (GetUserByIdRequest) returns (GetUserDetailResponse) {
     option (google.api.http) = {
       get: "/v1/users/{id}"
+    };
+  }
+
+  rpc GetUserByEmail (GetUserByEmailRequest) returns (GetUserDetailResponse) {
+    option (google.api.http) = {
+      get: "/v1/users/{email}"
+    };
+  }
+
+  rpc GetAllUsers (google.protobuf.Empty) returns (ListUsersResponse){
+    option (google.api.http) = {
+      get: "/v1/users"
     };
   }
 }
@@ -47,25 +60,47 @@ message CreateUserResponse {
   int64 id = 1;
   string name = 2;
   string email = 3;
+  string status = 4;
+  string role = 5;
+  google.protobuf.Timestamp created_at = 6;
 }
 
 message UpdateUserRequest {
   int64 id = 1;
   optional string name = 2;
   optional string email = 3;
-  // google.protobuf.FieldMask update_mask = 4;
+  optional string status = 4;
+  optional string role = 5;
 }
 
 message DeleteUserRequest {
   int64 id = 1;
 }
 
-message GetUserRequest {
+message GetUserByIdRequest {
   int64 id = 1;
+}
+
+message GetUserByEmailRequest {
+  string email = 1;
 }
 
 message GetUserResponse {
   int64 id = 1;
   string name = 2;
   string email = 3;
+}
+
+message GetUserDetailResponse {
+  int64 id = 1;
+  string name = 2;
+  string email = 3;
+  string status = 4;
+  string role = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
+}
+
+message ListUsersResponse {
+  repeated GetUserResponse users = 1;
 }

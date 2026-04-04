@@ -8,6 +8,23 @@ info:
     version: 0.0.1
 paths:
     /v1/users:
+        get:
+            tags:
+                - UserService
+            operationId: UserService_GetAllUsers
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListUsersResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
         post:
             tags:
                 - UserService
@@ -31,11 +48,35 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Status'
+    /v1/users/{email}:
+        get:
+            tags:
+                - UserService
+            operationId: UserService_GetUserByEmail
+            parameters:
+                - name: email
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/GetUserDetailResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
     /v1/users/{id}:
         get:
             tags:
                 - UserService
-            operationId: UserService_GetUser
+            operationId: UserService_GetUserById
             parameters:
                 - name: id
                   in: path
@@ -48,7 +89,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/GetUserResponse'
+                                $ref: '#/components/schemas/GetUserDetailResponse'
                 default:
                     description: Default error response
                     content:
@@ -71,7 +112,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/GetUserResponse'
+                                $ref: '#/components/schemas/GetUserDetailResponse'
                 default:
                     description: Default error response
                     content:
@@ -100,7 +141,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/GetUserResponse'
+                                $ref: '#/components/schemas/GetUserDetailResponse'
                 default:
                     description: Default error response
                     content:
@@ -128,6 +169,32 @@ components:
                     type: string
                 email:
                     type: string
+                status:
+                    type: string
+                role:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+        GetUserDetailResponse:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                email:
+                    type: string
+                status:
+                    type: string
+                role:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
         GetUserResponse:
             type: object
             properties:
@@ -145,6 +212,13 @@ components:
                     description: The type of the serialized message.
             additionalProperties: true
             description: Contains an arbitrary serialized message along with a @type that describes the type of the serialized message.
+        ListUsersResponse:
+            type: object
+            properties:
+                users:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/GetUserResponse'
         Status:
             type: object
             properties:
@@ -169,6 +243,10 @@ components:
                 name:
                     type: string
                 email:
+                    type: string
+                status:
+                    type: string
+                role:
                     type: string
 tags:
     - name: UserService
