@@ -7,8 +7,13 @@ server:
     timeout: 1s
 data:
   database:
-    driver: mysql
-    source: root:root@tcp(127.0.0.1:3306)/test?parseTime=True&loc=Local
+    driver: postgres
+    host: localhost
+    port: "5432"
+    user: postgres
+    password: db_password
+    dbname: db_name
+    sslmode: disable
   redis:
     addr: 127.0.0.1:6379
     read_timeout: 0.2s

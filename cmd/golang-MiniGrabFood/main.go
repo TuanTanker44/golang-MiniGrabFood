@@ -13,6 +13,7 @@ import (
 	"github.com/go-kratos/kratos/v2/middleware/tracing"
 	"github.com/go-kratos/kratos/v2/transport/grpc"
 	"github.com/go-kratos/kratos/v2/transport/http"
+	"github.com/joho/godotenv"
 
 	_ "go.uber.org/automaxprocs"
 )
@@ -30,6 +31,7 @@ var (
 )
 
 func init() {
+	_ = godotenv.Load("../../.env")
 	flag.StringVar(&flagconf, "conf", "../../configs", "config path, eg: -conf config.yaml")
 }
 
@@ -73,6 +75,14 @@ func main() {
 	if err := c.Scan(&bc); err != nil {
 		panic(err)
 	}
+
+	// Override database configuration with environment variables
+	bc.Data.Database.Host = os.Getenv("DB_HOST")
+	bc.Data.Database.Port = os.Getenv("DB_PORT")
+	bc.Data.Database.User = os.Getenv("DB_USER")
+	bc.Data.Database.Password = os.Getenv("DB_PASSWORD")
+	bc.Data.Database.Dbname = os.Getenv("DB_NAME")
+	bc.Data.Database.Sslmode = os.Getenv("DB_SSLMODE")
 
 	app, cleanup, err := wireApp(bc.Server, bc.Data, logger)
 	if err != nil {
