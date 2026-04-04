@@ -1,7 +1,8 @@
 package server
 
 import (
-	v1 "golang-MiniGrabFood/api/helloworld/v1"
+	greeterv1 "golang-MiniGrabFood/api/helloworld/v1"
+	userv1 "golang-MiniGrabFood/api/user/v1"
 	"golang-MiniGrabFood/internal/conf"
 	"golang-MiniGrabFood/internal/service"
 
@@ -11,7 +12,7 @@ import (
 )
 
 // NewHTTPServer new an HTTP server.
-func NewHTTPServer(c *conf.Server, greeter *service.GreeterService, logger log.Logger) *http.Server {
+func NewHTTPServer(c *conf.Server, greeter *service.GreeterService, user *service.UserService, logger log.Logger) *http.Server {
 	var opts = []http.ServerOption{
 		http.Middleware(
 			recovery.Recovery(),
@@ -27,6 +28,7 @@ func NewHTTPServer(c *conf.Server, greeter *service.GreeterService, logger log.L
 		opts = append(opts, http.Timeout(c.Http.Timeout.AsDuration()))
 	}
 	srv := http.NewServer(opts...)
-	v1.RegisterGreeterHTTPServer(srv, greeter)
+	greeterv1.RegisterGreeterHTTPServer(srv, greeter)
+	userv1.RegisterUserServiceHTTPServer(srv, user)
 	return srv
 }

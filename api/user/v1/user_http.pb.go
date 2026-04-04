@@ -10,6 +10,7 @@ import (
 	context "context"
 	http "github.com/go-kratos/kratos/v2/transport/http"
 	binding "github.com/go-kratos/kratos/v2/transport/http/binding"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
 
 // This is a compile-time assertion to ensure that this generated file
@@ -21,14 +22,18 @@ const _ = http.SupportPackageIsVersion1
 
 const OperationUserServiceCreateUser = "/user.v1.UserService/CreateUser"
 const OperationUserServiceDeleteUser = "/user.v1.UserService/DeleteUser"
-const OperationUserServiceGetUser = "/user.v1.UserService/GetUser"
+const OperationUserServiceGetAllUsers = "/user.v1.UserService/GetAllUsers"
+const OperationUserServiceGetUserByEmail = "/user.v1.UserService/GetUserByEmail"
+const OperationUserServiceGetUserById = "/user.v1.UserService/GetUserById"
 const OperationUserServiceUpdateUser = "/user.v1.UserService/UpdateUser"
 
 type UserServiceHTTPServer interface {
 	CreateUser(context.Context, *CreateUserRequest) (*CreateUserResponse, error)
-	DeleteUser(context.Context, *DeleteUserRequest) (*GetUserResponse, error)
-	GetUser(context.Context, *GetUserRequest) (*GetUserResponse, error)
-	UpdateUser(context.Context, *UpdateUserRequest) (*GetUserResponse, error)
+	DeleteUser(context.Context, *DeleteUserRequest) (*GetUserDetailResponse, error)
+	GetAllUsers(context.Context, *emptypb.Empty) (*ListUsersResponse, error)
+	GetUserByEmail(context.Context, *GetUserByEmailRequest) (*GetUserDetailResponse, error)
+	GetUserById(context.Context, *GetUserByIdRequest) (*GetUserDetailResponse, error)
+	UpdateUser(context.Context, *UpdateUserRequest) (*GetUserDetailResponse, error)
 }
 
 func RegisterUserServiceHTTPServer(s *http.Server, srv UserServiceHTTPServer) {
@@ -36,7 +41,9 @@ func RegisterUserServiceHTTPServer(s *http.Server, srv UserServiceHTTPServer) {
 	r.POST("/v1/users", _UserService_CreateUser0_HTTP_Handler(srv))
 	r.PATCH("/v1/users/{id}", _UserService_UpdateUser0_HTTP_Handler(srv))
 	r.DELETE("/v1/users/{id}", _UserService_DeleteUser0_HTTP_Handler(srv))
-	r.GET("/v1/users/{id}", _UserService_GetUser0_HTTP_Handler(srv))
+	r.GET("/v1/users/{id}", _UserService_GetUserById0_HTTP_Handler(srv))
+	r.GET("/v1/users/{email}", _UserService_GetUserByEmail0_HTTP_Handler(srv))
+	r.GET("/v1/users", _UserService_GetAllUsers0_HTTP_Handler(srv))
 }
 
 func _UserService_CreateUser0_HTTP_Handler(srv UserServiceHTTPServer) func(ctx http.Context) error {
@@ -81,7 +88,7 @@ func _UserService_UpdateUser0_HTTP_Handler(srv UserServiceHTTPServer) func(ctx h
 		if err != nil {
 			return err
 		}
-		reply := out.(*GetUserResponse)
+		reply := out.(*GetUserDetailResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -103,38 +110,81 @@ func _UserService_DeleteUser0_HTTP_Handler(srv UserServiceHTTPServer) func(ctx h
 		if err != nil {
 			return err
 		}
-		reply := out.(*GetUserResponse)
+		reply := out.(*GetUserDetailResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _UserService_GetUser0_HTTP_Handler(srv UserServiceHTTPServer) func(ctx http.Context) error {
+func _UserService_GetUserById0_HTTP_Handler(srv UserServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in GetUserRequest
+		var in GetUserByIdRequest
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationUserServiceGetUser)
+		http.SetOperation(ctx, OperationUserServiceGetUserById)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetUser(ctx, req.(*GetUserRequest))
+			return srv.GetUserById(ctx, req.(*GetUserByIdRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*GetUserResponse)
+		reply := out.(*GetUserDetailResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _UserService_GetUserByEmail0_HTTP_Handler(srv UserServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in GetUserByEmailRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationUserServiceGetUserByEmail)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetUserByEmail(ctx, req.(*GetUserByEmailRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*GetUserDetailResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _UserService_GetAllUsers0_HTTP_Handler(srv UserServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in emptypb.Empty
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationUserServiceGetAllUsers)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetAllUsers(ctx, req.(*emptypb.Empty))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListUsersResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
 type UserServiceHTTPClient interface {
 	CreateUser(ctx context.Context, req *CreateUserRequest, opts ...http.CallOption) (rsp *CreateUserResponse, err error)
-	DeleteUser(ctx context.Context, req *DeleteUserRequest, opts ...http.CallOption) (rsp *GetUserResponse, err error)
-	GetUser(ctx context.Context, req *GetUserRequest, opts ...http.CallOption) (rsp *GetUserResponse, err error)
-	UpdateUser(ctx context.Context, req *UpdateUserRequest, opts ...http.CallOption) (rsp *GetUserResponse, err error)
+	DeleteUser(ctx context.Context, req *DeleteUserRequest, opts ...http.CallOption) (rsp *GetUserDetailResponse, err error)
+	GetAllUsers(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *ListUsersResponse, err error)
+	GetUserByEmail(ctx context.Context, req *GetUserByEmailRequest, opts ...http.CallOption) (rsp *GetUserDetailResponse, err error)
+	GetUserById(ctx context.Context, req *GetUserByIdRequest, opts ...http.CallOption) (rsp *GetUserDetailResponse, err error)
+	UpdateUser(ctx context.Context, req *UpdateUserRequest, opts ...http.CallOption) (rsp *GetUserDetailResponse, err error)
 }
 
 type UserServiceHTTPClientImpl struct {
@@ -158,8 +208,8 @@ func (c *UserServiceHTTPClientImpl) CreateUser(ctx context.Context, in *CreateUs
 	return &out, nil
 }
 
-func (c *UserServiceHTTPClientImpl) DeleteUser(ctx context.Context, in *DeleteUserRequest, opts ...http.CallOption) (*GetUserResponse, error) {
-	var out GetUserResponse
+func (c *UserServiceHTTPClientImpl) DeleteUser(ctx context.Context, in *DeleteUserRequest, opts ...http.CallOption) (*GetUserDetailResponse, error) {
+	var out GetUserDetailResponse
 	pattern := "/v1/users/{id}"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationUserServiceDeleteUser))
@@ -171,11 +221,11 @@ func (c *UserServiceHTTPClientImpl) DeleteUser(ctx context.Context, in *DeleteUs
 	return &out, nil
 }
 
-func (c *UserServiceHTTPClientImpl) GetUser(ctx context.Context, in *GetUserRequest, opts ...http.CallOption) (*GetUserResponse, error) {
-	var out GetUserResponse
-	pattern := "/v1/users/{id}"
+func (c *UserServiceHTTPClientImpl) GetAllUsers(ctx context.Context, in *emptypb.Empty, opts ...http.CallOption) (*ListUsersResponse, error) {
+	var out ListUsersResponse
+	pattern := "/v1/users"
 	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationUserServiceGetUser))
+	opts = append(opts, http.Operation(OperationUserServiceGetAllUsers))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
@@ -184,8 +234,34 @@ func (c *UserServiceHTTPClientImpl) GetUser(ctx context.Context, in *GetUserRequ
 	return &out, nil
 }
 
-func (c *UserServiceHTTPClientImpl) UpdateUser(ctx context.Context, in *UpdateUserRequest, opts ...http.CallOption) (*GetUserResponse, error) {
-	var out GetUserResponse
+func (c *UserServiceHTTPClientImpl) GetUserByEmail(ctx context.Context, in *GetUserByEmailRequest, opts ...http.CallOption) (*GetUserDetailResponse, error) {
+	var out GetUserDetailResponse
+	pattern := "/v1/users/{email}"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationUserServiceGetUserByEmail))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *UserServiceHTTPClientImpl) GetUserById(ctx context.Context, in *GetUserByIdRequest, opts ...http.CallOption) (*GetUserDetailResponse, error) {
+	var out GetUserDetailResponse
+	pattern := "/v1/users/{id}"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationUserServiceGetUserById))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *UserServiceHTTPClientImpl) UpdateUser(ctx context.Context, in *UpdateUserRequest, opts ...http.CallOption) (*GetUserDetailResponse, error) {
+	var out GetUserDetailResponse
 	pattern := "/v1/users/{id}"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationUserServiceUpdateUser))
